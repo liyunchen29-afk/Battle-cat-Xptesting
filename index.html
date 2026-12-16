@@ -401,3 +401,253 @@
             b = a % b;
             a = t;
         }
+        return a;
+    }
+
+    function solvePositiveExact(V, posActions) {
+        if (V === 0) return { steps: 0, counts: new Array(posActions.length).fill(0) };
+        if (V < 0 || posActions.length === 0) return null;
+
+        let g = 0;
+        for (let a of posActions) g = gcd(g, a.delta);
+        if (V % g !== 0) return null;
+
+        let maxIdx = 0;
+        for (let i = 1; i < posActions.length; i++) {
+            if (posActions[i].delta > posActions[maxIdx].delta) maxIdx = i;
+        }
+        const M = posActions[maxIdx].delta;
+
+        const INF = Number.MAX_SAFE_INTEGER;
+        const minVal = new Array(M).fill(INF);
+        const minSteps = new Array(M).fill(INF);
+        const parentRem = new Array(M).fill(-1);
+        const parentActIdx = new Array(M).fill(-1);
+
+        minVal[0] = 0;
+        minSteps[0] = 0;
+
+        for (let i = 0; i < posActions.length; i++) {
+            if (i === maxIdx) continue;
+            const w = posActions[i].delta;
+            const stepLen = gcd(M, w);
+            for (let start = 0; start < stepLen; start++) {
+                let curr = start;
+                const cycleLen = M / stepLen;
+                for (let iter = 0; iter < cycleLen * 2; iter++) {
+                    const next = (curr + w) % M;
+                    if (minVal[curr] !== INF) {
+                        const candVal = minVal[curr] + w;
+                        const candSteps = minSteps[curr] + 1;
+                        const currScore = minSteps[next] - Math.floor(minVal[next] / M);
+                        const candScore = candSteps - Math.floor(candVal / M);
+                        if (minVal[next] === INF || candScore < currScore || (candScore === currScore && candVal < minVal[next])) {
+                            minVal[next] = candVal;
+                            minSteps[next] = candSteps;
+                            parentRem[next] = curr;
+                            parentActIdx[next] = i;
+                        }
+                    }
+                    curr = next;
+                }
+            }
+        }
+
+        const rem = V % M;
+        if (minVal[rem] === INF || minVal[rem] > V) return null;
+
+        const counts = new Array(posActions.length).fill(0);
+        counts[maxIdx] = Math.floor((V - minVal[rem]) / M);
+
+        let curr = rem;
+        while (curr !== 0) {
+            const actIdx = parentActIdx[curr];
+            counts[actIdx]++;
+            curr = parentRem[curr];
+        }
+
+        const totalSteps = counts.reduce((a, b) => a + b, 0);
+        return { steps: totalSteps, counts };
+    }
+
+    function solveXP(targetDiff, disabledSet) {
+        if (targetDiff === 0) return new Array(ACTIONS.length).fill(0);
+
+        const available = ACTIONS.map(act => ({
+            ...act,
+            limit: disabledSet.has(act.method) ? 0 : act.max
+        }));
+
+        const posActions = available.filter(a => a.delta > 0 && a.limit > 0);
+        const negActions = available.filter(a => a.delta < 0 && a.limit > 0);
+
+        if (negActions.length === 0) {
+            if (targetDiff < 0) return null;
+            const res = solvePositiveExact(targetDiff, posActions);
+            if (!res) return null;
+            const fullCounts = new Array(ACTIONS.length).fill(0);
+            posActions.forEach((act, idx) => { fullCounts[act.id] = res.counts[idx]; });
+            return fullCounts;
+        }
+
+        let bestTotalSteps = Infinity;
+        let bestFullCounts = null;
+        const minNegSum = Math.min(0, targetDiff) - 2000000;
+
+        function dfsNeg(idx, currentNegSum, currentNegSteps, negCounts) {
+            if (currentNegSteps >= bestTotalSteps) return;
+            if (currentNegSum < minNegSum) return;
+
+            if (idx === negActions.length) {
+                const neededPos = targetDiff - currentNegSum;
+                if (neededPos < 0) return;
+
+                const posRes = solvePositiveExact(neededPos, posActions);
+                if (posRes) {
+                    const totalSteps = currentNegSteps + posRes.steps;
+                    if (totalSteps < bestTotalSteps) {
+                        bestTotalSteps = totalSteps;
+                        const fullCounts = new Array(ACTIONS.length).fill(0);
+                        negActions.forEach((act, i) => { fullCounts[act.id] = negCounts[i]; });
+                        posActions.forEach((act, i) => { fullCounts[act.id] = posRes.counts[i]; });
+                        bestFullCounts = fullCounts;
+                    }
+                }
+                return;
+            }
+
+            const act = negActions[idx];
+            const maxNeeded = Math.min(act.limit, Math.floor((currentNegSum - minNegSum) / Math.abs(act.delta)));
+            
+            let startC = 0;
+            if (targetDiff < currentNegSum) {
+                startC = Math.min(maxNeeded, Math.floor((currentNegSum - targetDiff) / Math.abs(act.delta)));
+            }
+
+            const order = [];
+            for (let c = startC; c <= maxNeeded; c++) order.push(c);
+            for (let c = startC - 1; c >= 0; c--) order.push(c);
+
+            for (let c of order) {
+                if (currentNegSteps + c >= bestTotalSteps) continue;
+                negCounts[idx] = c;
+                dfsNeg(idx + 1, currentNegSum + c * act.delta, currentNegSteps + c, negCounts);
+            }
+            negCounts[idx] = 0;
+        }
+
+        dfsNeg(0, 0, 0, new Array(negActions.length).fill(0));
+        return bestFullCounts;
+    }
+
+    function renderResult() {
+        const resultSection = document.getElementById("result-section");
+        const resultContent = document.getElementById("result-content");
+        resultSection.style.display = "block";
+
+        if (currentDiff === 0) {
+            resultContent.innerHTML = `
+                <div class="diff-banner">🎉 你目前的 XP 已經是目標數值，不需要任何操作！</div>
+            `;
+            return;
+        }
+
+        const diffText = currentDiff > 0 ? `+${currentDiff.toLocaleString()} XP` : `${currentDiff.toLocaleString()} XP`;
+        const solution = solveXP(currentDiff, disabledMethods);
+
+        let html = `
+            <div class="diff-banner">
+                <span>目標差值：</span>
+                <span>${diffText}</span>
+            </div>
+        `;
+
+        if (!solution) {
+            html += `
+                <div class="error-box">
+                    ⚠️ 【無法達成】<br>
+                    在目前的條件限制下，無法湊出精準的 XP 差值！<br>
+                    👉 <strong>建議：請在遊戲中隨便打幾關改變目前的 XP 尾數後，再來重新嘗試。</strong>
+                </div>
+            `;
+        } else {
+            let totalSteps = 0;
+            let usedMethods = new Set();
+            let itemsHtml = "";
+
+            solution.forEach((count, idx) => {
+                if (count > 0) {
+                    const act = ACTIONS[idx];
+                    totalSteps += count;
+                    usedMethods.add(act.method);
+                    itemsHtml += `
+                        <div class="action-item">
+                            <div>
+                                <span class="action-name">${act.name}</span>
+                                <span class="action-tag">方案 ${act.method}</span>
+                            </div>
+                            <div class="action-count">執行 ${count} 次</div>
+                        </div>
+                    `;
+                }
+            });
+
+            html += `<p style="font-weight:bold; margin: 0 0 10px; color: var(--success);">✅ 共需執行 ${totalSteps} 次操作：</p>`;
+            html += itemsHtml;
+
+            let warnings = [];
+            if (usedMethods.has(1) || usedMethods.has(2)) {
+                warnings.push("<strong>[方案 1 / 2 提醒]</strong> 必須在「貓咪神社」活動出現期間才能進行捐獻或求籤。");
+            }
+            if (usedMethods.has(3)) {
+                warnings.push("<strong>[方案 3 提醒]</strong> 請確保倉庫內有足夠數量的對應貓薄荷或種子可供兌換。");
+            }
+            if (usedMethods.has(5)) {
+                warnings.push("<strong>[方案 5 提醒]</strong> 必須擁有「所有經驗值相關寶物（100%）」且該關卡已「通關 14 次以上」，單次獲得的 XP 才會固定為此數值。");
+            }
+
+            if (warnings.length > 0) {
+                html += `
+                    <div class="warning-box">
+                        <strong>📌 注意事項提醒：</strong>
+                        <ul>${warnings.map(w => `<li>${w}</li>`).join("")}</ul>
+                    </div>
+                `;
+            }
+
+            const methodNames = {
+                1: "方案 1 (神社捐獻)",
+                2: "方案 2 (神社求籤)",
+                3: "方案 3 (貓薄荷)",
+                4: "方案 4 (道場)",
+                5: "方案 5 (世界篇關卡)"
+            };
+
+            let buttonsHtml = "";
+            [...usedMethods].sort().forEach(m => {
+                buttonsHtml += `<button class="btn-exclude" onclick="disableMethod(${m})">❌ 無法使用 ${methodNames[m]}</button>`;
+            });
+
+            html += `
+                <div class="exclude-section">
+                    <div class="exclude-title">🤔 上述用到的方案中，有沒有哪一條目前「無法使用」？<br><span style="font-weight:normal; font-size:0.85rem; color:#666;">點擊下方按鈕可排除該方案並立即重新計算：</span></div>
+                    <div class="exclude-buttons">${buttonsHtml}</div>
+                </div>
+            `;
+        }
+
+        if (disabledMethods.size > 0) {
+            const disabledList = [...disabledMethods].sort().map(m => `方案 ${m}`).join("、");
+            html += `
+                <div class="disabled-status">目前已被你排除的方案：<strong>${disabledList}</strong></div>
+                <button class="btn btn-reset" onclick="resetDisabled()">🔄 恢復所有被排除的方案</button>
+            `;
+        }
+
+        resultContent.innerHTML = html;
+        resultSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+</script>
+
+</body>
+</html>
