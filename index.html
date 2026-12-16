@@ -1,5 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🐱 貓咪大戰爭 XP 精準調整計算機</title>
+    <style>
+        :root {
+            --bg-color: #f4f1ea;
+            --card-bg: #ffffff;
+            --primary: #e67e22;
+            --primary-hover: #d35400;
+            --secondary: #2c3e50;
+            --accent: #f39c12;
+            --danger: #e74c3c;
+            --success: #27ae60;
+            --border-radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #333;
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 640px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #f39c12, #d35400);
+            color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(211, 84, 0, 0.2);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            margin: 6px 0 0;
+            font-size: 0.9rem;
+            opacity: 0.95;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-top: 0;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0ece1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .method-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+
+        .method-list li {
+            margin-bottom: 8px;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .method-badge {
+            position: absolute;
+            left: 0;
+            top: 2px;
+            background: var(--secondary);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 480px) {
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #555;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .field input:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-reset {
+            background-color: #95a5a6;
+            color: white;
+            margin-top: 10px;
+            padding: 10px;
+            font-size: 0.95rem;
+        }
+
+        .btn-reset:hover {
+            background-color: #7f8c8d;
+        }
+
+        #result-section {
+            display: none;
+        }
+
+        .diff-banner {
+            background: #eef6fc;
+            color: #2980b9;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .action-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            background: #fdfbf7;
+            border: 1px solid #efe8d8;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+
+        .action-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .action-tag {
+            font-size: 0.78rem;
+            background: #e0d8c8;
+            color: #555;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+        }
+
+        .action-count {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary-hover);
+            white-space: nowrap;
+        }
+
+        .warning-box {
+            background: #fff8e7;
+            border-left: 4px solid var(--accent);
+            padding: 12px 14px;
+            border-radius: 6px;
+            margin-top: 14px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #7f6000;
+        }
+
+        .warning-box ul {
+            margin: 6px 0 0;
+            padding-left: 20px;
+        }
+
+        .error-box {
+            background: #fdecea;
+            border-left: 4px solid var(--danger);
+            padding: 16px;
+            border-radius: 8px;
+            color: #c0392b;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .exclude-section {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 2px dashed #e0e0e0;
+        }
+
+        .exclude-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--secondary);
+        }
+
+        .exclude-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-exclude {
+            background: #fff;
+            border: 1.5px solid var(--danger);
+            color: var(--danger);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-exclude:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .disabled-status {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🐱 貓咪大戰爭 XP 調整計算機</h1>
+        <p>輸入目前與目標 XP，自動計算最少操作次數的最優解</p>
+    </header>
+
+    <div class="card">
+        <h2 class="card-title">📋 可使用的調整 XP 方案</h2>
+        <ul class="method-list">
+            <li><span class="method-badge">1</span><strong>貓咪神社捐獻：</strong>消耗 500萬 / 300萬 / 100萬 / 10萬 XP（各限 10 次）</li>
+            <li><span class="method-badge">2</span><strong>貓咪神社求籤：</strong>消耗 5 XP（限 1 次）</li>
+            <li><span class="method-badge">3</span><strong>貓薄荷換 XP：</strong>彩虹貓薄荷(+50萬)、貓薄荷(+5萬)、種子(+5,000)</li>
+            <li><span class="method-badge">4</span><strong>通關道場：</strong>獲得 47 XP</li>
+            <li><span class="method-badge">5</span><strong>通關指定關卡：</strong>台灣(+672 XP)、香港(+874 XP)、泰國(+1,076 XP)</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">🔢 輸入數值</h2>
+        <div class="input-group">
+            <div class="field">
+                <label for="current-xp">目前的 XP 數值</label>
+                <input type="number" id="current-xp" placeholder="例如：31396509" inputmode="numeric">
+            </div>
+            <div class="field">
+                <label for="target-xp">想調整至的 XP 數值</label>
+                <input type="number" id="target-xp" placeholder="例如：31415927" inputmode="numeric">
+            </div>
+        </div>
+        <button class="btn btn-primary" onclick="startCalculation()">🔍 計算最優調整方案</button>
+    </div>
+
+    <div class="card" id="result-section">
+        <h2 class="card-title">🎯 計算結果</h2>
+        <div id="result-content"></div>
+    </div>
+</div>
+
 <script>
-    // 定義所有操作項目
     const ACTIONS = [
         { id: 0, name: "貓咪神社捐獻 500萬 XP", delta: -5000000, max: 10, method: 1 },
         { id: 1, name: "貓咪神社捐獻 300萬 XP", delta: -3000000, max: 10, method: 1 },
@@ -23,7 +366,7 @@
         const tarInput = document.getElementById("target-xp").value.trim();
 
         if (curInput === "" || tarInput === "") {
-            alert("請完整輸入「目前的 XP」與「想調整至的 XP」！\n(提示：可試試預設範例 31396509 與 31415926)");
+            alert("請完整輸入「目前的 XP」與「想調整至的 XP」！\n(提示：可試試預設範例 31396509 與 31415927)");
             return;
         }
 
@@ -50,7 +393,6 @@
         renderResult();
     }
 
-    // 輔助函數：計算最大公因數
     function gcd(a, b) {
         a = Math.abs(a);
         b = Math.abs(b);
@@ -59,268 +401,3 @@
             b = a % b;
             a = t;
         }
-        return a;
-    }
-
-    // 僅針對「無限次正數操作」求解任意正整數目標 V 的最少次數 (同餘最短路演算法)
-    function solvePositiveExact(V, posActions) {
-        if (V === 0) return { steps: 0, counts: new Array(posActions.length).fill(0) };
-        if (V < 0 || posActions.length === 0) return null;
-
-        // 檢查最大公因數是否整除 V
-        let g = 0;
-        for (let a of posActions) g = gcd(g, a.delta);
-        if (V % g !== 0) return null;
-
-        // 挑選最大面額作為模數基準 M
-        let maxIdx = 0;
-        for (let i = 1; i < posActions.length; i++) {
-            if (posActions[i].delta > posActions[maxIdx].delta) maxIdx = i;
-        }
-        const M = posActions[maxIdx].delta;
-
-        // 透過多輪鬆弛 (Bellman-Ford / SPFA 概念) 計算每個餘數 r 的最小達成金額 minVal[r] 與最少步數 minSteps[r]
-        // 因為我們要求「總操作次數最少」，將比較權重設為：先比額外步數，再比總金額
-        const INF = Number.MAX_SAFE_INTEGER;
-        const minVal = new Array(M).fill(INF);
-        const minSteps = new Array(M).fill(INF);
-        const parentRem = new Array(M).fill(-1);
-        const parentActIdx = new Array(M).fill(-1);
-
-        minVal[0] = 0;
-        minSteps[0] = 0;
-
-        // 只需要跑最多 posActions.length 輪，對每個動作做完全背包環狀鬆弛即可保證全域最優
-        for (let i = 0; i < posActions.length; i++) {
-            if (i === maxIdx) continue;
-            const w = posActions[i].delta;
-            const stepLen = gcd(M, w);
-            for (let start = 0; start < stepLen; start++) {
-                // 繞行兩圈確保環上所有最優解都能傳遞到位
-                let curr = start;
-                const cycleLen = M / stepLen;
-                for (let iter = 0; iter < cycleLen * 2; iter++) {
-                    const next = (curr + w) % M;
-                    if (minVal[curr] !== INF) {
-                        const candVal = minVal[curr] + w;
-                        const candSteps = minSteps[curr] + 1;
-                        // 判斷是否能讓總步數更少（扣除未來用 M 補齊的次數后，比較基準為 steps - floor(val / M)）
-                        const currScore = minSteps[next] - Math.floor(minVal[next] / M);
-                        const candScore = candSteps - Math.floor(candVal / M);
-                        if (minVal[next] === INF || candScore < currScore || (candScore === currScore && candVal < minVal[next])) {
-                            minVal[next] = candVal;
-                            minSteps[next] = candSteps;
-                            parentRem[next] = curr;
-                            parentActIdx[next] = i;
-                        }
-                    }
-                    curr = next;
-                }
-            }
-        }
-
-        const rem = V % M;
-        if (minVal[rem] === INF || minVal[rem] > V) return null;
-
-        // 回溯找出各操作使用次數
-        const counts = new Array(posActions.length).fill(0);
-        counts[maxIdx] = Math.floor((V - minVal[rem]) / M);
-
-        let curr = rem;
-        while (curr !== 0) {
-            const actIdx = parentActIdx[curr];
-            counts[actIdx]++;
-            curr = parentRem[curr];
-        }
-
-        const totalSteps = counts.reduce((a, b) => a + b, 0);
-        return { steps: totalSteps, counts };
-    }
-
-    // 主求解器：結合有限次數的「負數操作（神社）」與無限次數的「正數操作」
-    function solveXP(targetDiff, disabledSet) {
-        if (targetDiff === 0) return new Array(ACTIONS.length).fill(0);
-
-        const available = ACTIONS.map(act => ({
-            ...act,
-            limit: disabledSet.has(act.method) ? 0 : act.max
-        }));
-
-        const posActions = available.filter(a => a.delta > 0 && a.limit > 0);
-        const negActions = available.filter(a => a.delta < 0 && a.limit > 0);
-
-        // 若完全沒有負數操作可用，直接解正數問題
-        if (negActions.length === 0) {
-            if (targetDiff < 0) return null;
-            const res = solvePositiveExact(targetDiff, posActions);
-            if (!res) return null;
-            const fullCounts = new Array(ACTIONS.length).fill(0);
-            posActions.forEach((act, idx) => { fullCounts[act.id] = res.counts[idx]; });
-            return fullCounts;
-        }
-
-        // 若有神社（負數操作）可用，窮舉所有合理的負數扣除組合
-        // 因為神社捐獻面額都是 10 萬的倍數，對尾數影響很小，只需考慮少數幾種組合即可找到全域最優解
-        let bestTotalSteps = Infinity;
-        let bestFullCounts = null;
-
-        // 限制負數總扣除額不會超過合理範圍（例如目標差值若為負，最多扣到 targetDiff - 200萬；若為正，最多先扣 200萬來借位湊尾數）
-        const minNegSum = Math.min(0, targetDiff) - 2000000;
-
-        function dfsNeg(idx, currentNegSum, currentNegSteps, negCounts) {
-            if (currentNegSteps >= bestTotalSteps) return;
-            if (currentNegSum < minNegSum) return;
-
-            if (idx === negActions.length) {
-                const neededPos = targetDiff - currentNegSum;
-                if (neededPos < 0) return;
-
-                const posRes = solvePositiveExact(neededPos, posActions);
-                if (posRes) {
-                    const totalSteps = currentNegSteps + posRes.steps;
-                    if (totalSteps < bestTotalSteps) {
-                        bestTotalSteps = totalSteps;
-                        const fullCounts = new Array(ACTIONS.length).fill(0);
-                        negActions.forEach((act, i) => { fullCounts[act.id] = negCounts[i]; });
-                        posActions.forEach((act, i) => { fullCounts[act.id] = posRes.counts[i]; });
-                        bestFullCounts = fullCounts;
-                    }
-                }
-                return;
-            }
-
-            const act = negActions[idx];
-            // 計算此負數動作在合理範圍內最多需要用幾次
-            const maxNeeded = Math.min(act.limit, Math.floor((currentNegSum - minNegSum) / Math.abs(act.delta)));
-            
-            // 優先嘗試接近目標負數差的次數，加速剪枝
-            let startC = 0;
-            if (targetDiff < currentNegSum) {
-                startC = Math.min(maxNeeded, Math.floor((currentNegSum - targetDiff) / Math.abs(act.delta)));
-            }
-
-            // 先試最接近的次數，再往兩側擴展
-            const order = [];
-            for (let c = startC; c <= maxNeeded; c++) order.push(c);
-            for (let c = startC - 1; c >= 0; c--) order.push(c);
-
-            for (let c of order) {
-                if (currentNegSteps + c >= bestTotalSteps) continue;
-                negCounts[idx] = c;
-                dfsNeg(idx + 1, currentNegSum + c * act.delta, currentNegSteps + c, negCounts);
-            }
-            negCounts[idx] = 0;
-        }
-
-        dfsNeg(0, 0, 0, new Array(negActions.length).fill(0));
-        return bestFullCounts;
-    }
-
-    function renderResult() {
-        const resultSection = document.getElementById("result-section");
-        const resultContent = document.getElementById("result-content");
-        resultSection.style.display = "block";
-
-        if (currentDiff === 0) {
-            resultContent.innerHTML = `
-                <div class="diff-banner">🎉 你目前的 XP 已經是目標數值，不需要任何操作！</div>
-            `;
-            return;
-        }
-
-        const diffText = currentDiff > 0 ? `+${currentDiff.toLocaleString()} XP` : `${currentDiff.toLocaleString()} XP`;
-        const solution = solveXP(currentDiff, disabledMethods);
-
-        let html = `
-            <div class="diff-banner">
-                <span>目標差值：</span>
-                <span>${diffText}</span>
-            </div>
-        `;
-
-        if (!solution) {
-            html += `
-                <div class="error-box">
-                    ⚠️ 【無法達成】<br>
-                    在目前的條件限制下，無法湊出精準的 XP 差值！<br>
-                    👉 <strong>建議：請在遊戲中隨便打幾關改變目前的 XP 尾數後，再來重新嘗試。</strong>
-                </div>
-            `;
-        } else {
-            let totalSteps = 0;
-            let usedMethods = new Set();
-            let itemsHtml = "";
-
-            solution.forEach((count, idx) => {
-                if (count > 0) {
-                    const act = ACTIONS[idx];
-                    totalSteps += count;
-                    usedMethods.add(act.method);
-                    itemsHtml += `
-                        <div class="action-item">
-                            <div>
-                                <span class="action-name">${act.name}</span>
-                                <span class="action-tag">方案 ${act.method}</span>
-                            </div>
-                            <div class="action-count">執行 ${count} 次</div>
-                        </div>
-                    `;
-                }
-            });
-
-            html += `<p style="font-weight:bold; margin: 0 0 10px; color: var(--success);">✅ 共需執行 ${totalSteps} 次操作：</p>`;
-            html += itemsHtml;
-
-            let warnings = [];
-            if (usedMethods.has(1) || usedMethods.has(2)) {
-                warnings.push("<strong>[方案 1 / 2 提醒]</strong> 必須在「貓咪神社」活動出現期間才能進行捐獻或求籤。");
-            }
-            if (usedMethods.has(3)) {
-                warnings.push("<strong>[方案 3 提醒]</strong> 請確保倉庫內有足夠數量的對應貓薄荷或種子可供兌換。");
-            }
-            if (usedMethods.has(5)) {
-                warnings.push("<strong>[方案 5 提醒]</strong> 必須擁有「所有經驗值相關寶物（100%）」且該關卡已「通關 14 次以上」，單次獲得的 XP 才會固定為此數值。");
-            }
-
-            if (warnings.length > 0) {
-                html += `
-                    <div class="warning-box">
-                        <strong>📌 注意事項提醒：</strong>
-                        <ul>${warnings.map(w => `<li>${w}</li>`).join("")}</ul>
-                    </div>
-                `;
-            }
-
-            const methodNames = {
-                1: "方案 1 (神社捐獻)",
-                2: "方案 2 (神社求籤)",
-                3: "方案 3 (貓薄荷)",
-                4: "方案 4 (道場)",
-                5: "方案 5 (世界篇關卡)"
-            };
-
-            let buttonsHtml = "";
-            [...usedMethods].sort().forEach(m => {
-                buttonsHtml += `<button class="btn-exclude" onclick="disableMethod(${m})">❌ 無法使用 ${methodNames[m]}</button>`;
-            });
-
-            html += `
-                <div class="exclude-section">
-                    <div class="exclude-title">🤔 上述用到的方案中，有沒有哪一條目前「無法使用」？<br><span style="font-weight:normal; font-size:0.85rem; color:#666;">點擊下方按鈕可排除該方案並立即重新計算：</span></div>
-                    <div class="exclude-buttons">${buttonsHtml}</div>
-                </div>
-            `;
-        }
-
-        if (disabledMethods.size > 0) {
-            const disabledList = [...disabledMethods].sort().map(m => `方案 ${m}`).join("、");
-            html += `
-                <div class="disabled-status">目前已被你排除的方案：<strong>${disabledList}</strong></div>
-                <button class="btn btn-reset" onclick="resetDisabled()">🔄 恢復所有被排除的方案</button>
-            `;
-        }
-
-        resultContent.innerHTML = html;
-        resultSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-</script>
